@@ -1,0 +1,98 @@
+---
+title: "Back up and restore your Toolbox settings to a wiki"
+description: "How to export Toolbox settings to a subreddit wiki page and import them back — useful for migrating between browsers or sharing a setup with a co-moderator."
+---
+
+Toolbox can back up your personal settings to a Reddit wiki page and restore them later. This is the recommended way to migrate your Toolbox configuration to a new browser, a new device, or to share a baseline setup with another moderator on your team. The backup is stored in the `tbsettings` wiki page of a subreddit you choose, and only moderators of that subreddit with wiki access can read or overwrite it.
+
+## Exporting settings
+
+Exporting saves a snapshot of your current Toolbox settings to a subreddit wiki page.
+
+<Steps>
+  <Step title="Open the Toolbox settings panel">
+    Click the **gear icon** in the Toolbox mod bar on any Reddit page.
+  </Step>
+  <Step title="Find the backup section">
+    Scroll to the **Backup** or **Import/Export** section in the settings panel.
+  </Step>
+  <Step title="Enter a subreddit name">
+    Type the name of a subreddit where you are a moderator with wiki edit access. The backup will be written to that subreddit's `tbsettings` wiki page.
+  </Step>
+  <Step title="Click Export">
+    Toolbox reads your current settings from browser extension storage, transforms the keys, and posts the result to `/r/<subreddit>/wiki/tbsettings`.
+  </Step>
+</Steps>
+
+### How the export transforms keys
+
+In browser extension storage, every setting is stored under the key format `Toolbox.Module.settingName`. When Toolbox writes the backup to the wiki, it strips the `Toolbox.` prefix so each key becomes `Module.settingName`. This keeps the backup format clean and slightly shorter.
+
+```
+Storage key:  Toolbox.Modbar.enabled
+Backup key:   Modbar.enabled
+```
+
+The internal registry key `Storage.setting` is excluded from the backup entirely.
+
+<Note>
+  `null` values are never written to the backup. If a setting was never changed from its default, it may not appear in the exported file at all.
+</Note>
+
+## Importing settings
+
+Importing pulls a settings backup from a subreddit wiki page and writes it over your current Toolbox settings.
+
+<Steps>
+  <Step title="Open the Toolbox settings panel">
+    Click the **gear icon** in the Toolbox mod bar on any Reddit page.
+  </Step>
+  <Step title="Find the backup section">
+    Scroll to the **Backup** or **Import/Export** section in the settings panel.
+  </Step>
+  <Step title="Enter the subreddit name">
+    Type the name of the subreddit where the backup was previously exported.
+  </Step>
+  <Step title="Click Import">
+    Toolbox fetches `/r/<subreddit>/wiki/tbsettings`, validates the backup, converts the keys back to storage format, and writes them over your current settings.
+  </Step>
+</Steps>
+
+<Warning>
+  Importing overwrites your current settings. There is no automatic undo. If you want to keep your existing settings, export them to a different subreddit first before importing a backup.
+</Warning>
+
+### What gets skipped during import
+
+Two categories of data are always excluded when importing:
+
+<AccordionGroup>
+  <Accordion title="oldreddit.enabled — skipped unconditionally">
+    The `oldreddit.enabled` setting is never imported, regardless of what value is stored in the backup. This prevents accidentally toggling Reddit interface compatibility settings on a different browser or OS where the behavior may differ.
+  </Accordion>
+  <Accordion title="Backups from Toolbox versions under 3.0 — rejected">
+    Toolbox checks the `Utils.lastversion` field in the backup. If its value is less than `300` (representing version 3.0), the import is aborted and nothing is written. Settings from Toolbox 2.x are not compatible with the current storage format.
+  </Accordion>
+</AccordionGroup>
+
+## Key format reference
+
+| Context | Key format | Example |
+|---|---|---|
+| Browser extension storage | `Toolbox.Module.settingName` | `Toolbox.Modbar.enabled` |
+| Exported wiki backup | `Module.settingName` | `Modbar.enabled` |
+
+## Common use cases
+
+<CardGroup cols={2}>
+  <Card title="Migrating to a new browser" icon="arrow-right-arrow-left">
+    Export your settings to a private subreddit you moderate, install Toolbox in the new browser, then import from that same subreddit to restore your full configuration.
+  </Card>
+  <Card title="Sharing settings with a co-moderator" icon="users">
+    Export your settings to a shared mod subreddit. Your co-moderator can then import from that subreddit to start with the same baseline Toolbox configuration.
+  </Card>
+</CardGroup>
+
+<Tip>
+  Use a private subreddit that only your mod team can access for settings backups. The `tbsettings` wiki page is readable by anyone who has wiki access to that subreddit, so avoid using a public subreddit if your settings contain sensitive values like custom CSS or personal preferences.
+</Tip>

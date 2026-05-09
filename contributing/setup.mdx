@@ -1,0 +1,86 @@
+---
+title: "Set up a local Toolbox development environment fast"
+description: "Clone the repo, install Node.js dependencies, build with Rollup, and load the unpacked extension in Chrome or Firefox for local Toolbox development."
+---
+
+Getting a local build of Moderator Toolbox running takes only a few minutes. The build system uses [Rollup](https://rollupjs.org/) to bundle JavaScript and copies assets into separate `build/chrome` and `build/firefox` output directories, so you end up with a ready-to-load unpacked extension for each browser.
+
+## Prerequisites
+
+You need [Node.js](https://nodejs.org/en/) installed before you begin. No other global tools are required — the build scripts and Rollup are managed through the local `node_modules`.
+
+## Install and build
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone the repo from GitHub and enter the project directory:
+
+    ```sh
+    git clone https://github.com/toolbox-team/reddit-moderator-toolbox.git
+    cd reddit-moderator-toolbox
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    Install all Node.js dependencies:
+
+    ```sh
+    npm install
+    ```
+  </Step>
+
+  <Step title="Build the extension">
+    Run a one-time build or start the file watcher for iterative development:
+
+    <Tabs>
+      <Tab title="One-time build">
+        ```sh
+        npm run build
+        ```
+      </Tab>
+      <Tab title="Watch mode">
+        ```sh
+        npm run build:watch
+        ```
+
+        The watcher automatically rebuilds whenever a source file changes, so you only need to reload the extension in your browser.
+      </Tab>
+    </Tabs>
+
+    Build output is written to `build/chrome` and `build/firefox`.
+  </Step>
+</Steps>
+
+## Load the extension in your browser
+
+<CardGroup cols={2}>
+  <Card title="Chromium-based browsers" icon="chrome">
+    1. Navigate to `chrome://extensions` (or `edge://extensions`, etc.).
+    2. Enable the **Developer mode** toggle.
+    3. Click **Load unpacked extension...**.
+    4. Select the `build/chrome` directory.
+  </Card>
+  <Card title="Firefox" icon="firefox">
+    1. Navigate to `about:debugging`.
+    2. Click **This Firefox** in the sidebar.
+    3. Click **Load Temporary Add-on...**.
+    4. Select `build/firefox/manifest.json`.
+  </Card>
+</CardGroup>
+
+<Note>
+  Firefox temporary add-ons are removed when the browser closes. You will need to reload the extension each time you restart Firefox.
+</Note>
+
+## Build environment variables
+
+You generally do not need to set these for local development, but they are available when you do need them:
+
+| Variable | Values | Description |
+|----------|--------|-------------|
+| `BUILD_TYPE` | `dev` (default), `beta`, `stable` | Controls the build variant. Beta and stable builds are intended for distribution and are typically produced by CI. |
+| `BUILD_SHA` | Git commit hash | The hash of the commit being built. Optional for `dev` builds, but required for `beta` and `stable` — the build will warn if it is missing. |
+
+<Tip>
+  Leave both variables unset for day-to-day development. The defaults produce a `dev` build with inline source maps, which makes debugging in the browser significantly easier.
+</Tip>

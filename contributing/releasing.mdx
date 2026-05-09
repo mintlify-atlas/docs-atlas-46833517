@@ -1,0 +1,123 @@
+---
+title: "How to release a new version of Moderator Toolbox"
+description: "Step-by-step release process for Toolbox beta and stable builds: versioning rules, the release script, git tagging, and automated CI store submission."
+---
+
+Toolbox releases are managed through a structured version numbering scheme and a semi-automated release script. Once a tag is pushed to GitHub, the CI pipeline builds and submits the extension to the browser stores automatically — the only manual steps are tagging correctly and verifying that the commit is clean.
+
+## Version format
+
+Toolbox uses two parallel identifiers for each release:
+
+| Identifier | Format | Example | Where it appears |
+|-----------|--------|---------|-----------------|
+| Manifest `version` | `major.minor.patch.build` | `7.0.0.3` | `manifest.json` `version` field |
+| Git tag (stable) | `vMajor.minor.patch` | `v7.0.0` | Git tag |
+| Git tag (beta) | `vMajor.minor.patch-beta.build` | `v7.0.0-beta.3` | Git tag |
+| `version_name` | `major.minor.patch "Release Name"` | `7.0.0 "Delaying Donkey"` | `manifest.json` `version_name` field, store listings |
+
+The build number resets to `1` whenever the `major.minor.patch` changes (i.e. on the first beta of a new feature release or any hotfix). Subsequent releases on the same `major.minor.patch` increment the build number, including the final stable promotion.
+
+### Naming convention
+
+Release names follow the pattern **adjective + animal**, where both words start with the same letter (e.g. *Delaying Donkey*, *Pensive Penguin*). The name traditionally reflects something about the development cycle of that release. Names are only changed for major or minor version bumps — patch-level hotfixes reuse the existing name.
+
+## Release timeline example
+
+The table below illustrates how version numbers evolve across a typical release cycle:
+
+| Manifest `version` | Git tag | Release type | Notes |
+|--------------------|---------|--------------|-------|
+| `7.0.0.1` | `v7.0.0-beta.1` | beta | Development of 7.0.0 begins |
+| `7.0.0.2` | `v7.0.0-beta.2` | beta | Iteration in the beta channel |
+| `...` | `...` | beta | |
+| `7.0.0.21` | `v7.0.0-beta.21` | beta | Last beta release of 7.0.0 |
+| `7.0.0.21` | `v7.0.0` | stable | Same build promoted to stable |
+| `7.0.1.1` | `v7.0.1` | stable | Hotfix — no beta needed |
+| `7.0.2.1` | `v7.0.2` | stable | Another hotfix |
+| `7.1.0.1` | `v7.1.0-beta.1` | beta | Development of 7.1.0 begins |
+
+<Note>
+  The final beta build and the stable release share the same manifest `version` (e.g. `7.0.0.21`). The stable promotion is a separate tag on the same commit rather than a new build.
+</Note>
+
+## Tagging a new release
+
+<Warning>
+  Only maintainers with push access to the repository should tag releases. Verify each step carefully — the CI pipeline submits builds directly to the Chrome Web Store and AMO on tag push.
+</Warning>
+
+<Steps>
+  <Step title="Start from a clean master branch">
+    Make sure your working directory has no uncommitted changes and that you are on the `master` branch:
+
+    ```sh
+    git checkout master
+    git status
+    ```
+
+    `git status` should report a clean working tree before you proceed.
+  </Step>
+
+  <Step title="Update Firefox minimum version">
+    Open `firefox_manifest.json` and update the `strict_min_version` field under `browser_specific_settings.gecko` to the current Firefox ESR version.
+
+    Use the [Firefox release calendar](https://whattrainisitnow.com/calendar/) to find the latest ESR. This value must be kept current because AMO will eventually reject extensions where it is too low.
+
+    ```json
+    "browser_specific_settings": {
+        "gecko": {
+            "strict_min_version": "128.0"
+        }
+    }
+    ```
+  </Step>
+
+  <Step title="Run the release script">
+    ```sh
+    npm run release
+    ```
+
+    The script will prompt you for:
+    1. **The new four-segment version number** (e.g. `7.1.0.1`). Rules to follow:
+       - Only update `major.minor.patch` if the previous release was a stable release (i.e. you are starting a new beta series).
+       - If the previous release was a beta, increment the build number by 1 and keep `major.minor.patch` the same.
+       - If the previous release was stable, reset the build number to 1.
+    2. **The release name** (e.g. `Pensive Penguin`). Only change this for major or minor version bumps; patch releases and beta iterations reuse the existing name.
+
+    The script automatically creates a commit and a local git tag.
+  </Step>
+
+  <Step title="Verify the release commit">
+    Inspect the commit produced by the script:
+
+    ```sh
+    git show HEAD
+    ```
+
+    The diff should contain **only version string changes** in the manifest files (`manifest.json`, `firefox_manifest.json`). If any other files were changed, do not push — investigate and fix the issue first.
+  </Step>
+
+  <Step title="Push the commit and tag">
+    ```sh
+    git push && git push --tags
+    ```
+
+    Pushing the tag triggers the CI pipeline. Beta tags are submitted to the beta listings only; stable tags update both the stable and beta listings (the beta listing receives a beta-flagged build of the same code).
+  </Step>
+</Steps>
+
+## What CI does after the tag push
+
+Once your tag reaches GitHub, the pipeline:
+
+1. Checks out the tagged commit and sets `BUILD_TYPE` and `BUILD_SHA` appropriately.
+2. Runs `npm run build` to produce `build/chrome` and `build/firefox` artifacts.
+3. Submits the Chrome build to the Chrome Web Store.
+4. Submits the Firefox build to AMO (addons.mozilla.org).
+
+You do not need to manually upload anything to the stores.
+
+<Tip>
+  If the CI submission fails (e.g. due to a store policy change or a transient API error), check the GitHub Actions run for the tag. Rerunning the workflow is usually sufficient — you do not need to create a new tag.
+</Tip>

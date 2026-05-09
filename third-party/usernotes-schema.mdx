@@ -1,0 +1,137 @@
+---
+title: "Usernotes wiki page schema: fields and compression"
+description: "The JSON schema for Toolbox usernotes stored in the subreddit wiki, including note types, compression format, field definitions, and version history."
+---
+
+Toolbox usernotes are stored in the `usernotes` wiki page of each moderated subreddit. The stored JSON contains a compressed blob of per-user note arrays alongside a constants table that maps integer indices to moderator names and note type keys.
+
+**Wiki page:** `usernotes` | **Current schema version:** 6 | **Supported range:** v4–v6
+
+## Top-level structure
+
+```json
+{
+  "ver": 6,
+  "constants": {
+    "users": ["moderator_a", "moderator_b"],
+    "warnings": ["none", "spamwatch", "spamwarn", "abusewarn", "ban", "permban", "botban", "gooduser"]
+  },
+  "blob": "<base64-encoded zlib-compressed JSON>"
+}
+```
+
+<ResponseField name="ver" type="integer" required>
+  Schema version. Must be between 4 (minimum supported) and 6 (current maximum). Toolbox rejects data outside this range.
+</ResponseField>
+
+<ResponseField name="constants" type="object" required>
+  Lookup tables used to compress repeated strings in the blob. Integer indices in note objects map back into these arrays.
+
+  <Expandable title="constants fields">
+    <ResponseField name="constants.users" type="string[]" required>
+      Ordered list of moderator username strings. Note objects reference moderators by their zero-based index into this array.
+    </ResponseField>
+    <ResponseField name="constants.warnings" type="string[]" required>
+      Ordered list of note type key strings. Note objects reference note types by their zero-based index into this array.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="blob" type="string" required>
+  Base64-encoded, zlib-compressed JSON string. After decompression and parsing, contains the notes data object. See [wiki storage](/third-party/wiki-storage) for the compression algorithm.
+</ResponseField>
+
+## Decompressed blob structure
+
+After decoding and inflating the `blob`, you get a JSON object keyed by lowercase Reddit username:
+
+```json
+{
+  "someuser": {
+    "notes": [
+      {
+        "n": "ban evasion, linked to u/otheraccount",
+        "t": 1700000000,
+        "m": 0,
+        "l": "l,1abc23",
+        "w": 4
+      },
+      {
+        "n": "spam in weekly thread",
+        "t": 1699000000,
+        "m": 1,
+        "l": "l,2xyz99",
+        "w": 1
+      }
+    ]
+  },
+  "anotheruser": {
+    "notes": [
+      {
+        "n": "helpful contributor",
+        "t": 1698000000,
+        "m": 0,
+        "l": "https://reddit.com/r/example/comments/abc/",
+        "w": 7
+      }
+    ]
+  }
+}
+```
+
+<Info>
+  Toolbox normalizes usernames to lowercase when storing notes to avoid duplicates from capitalization differences. When reading, check both the exact case and the lowercase version of a username.
+</Info>
+
+### Note object fields
+
+<ResponseField name="n" type="string" required>
+  The note text, written by the moderator.
+</ResponseField>
+
+<ResponseField name="t" type="integer" required>
+  Unix timestamp of when the note was created, in seconds.
+</ResponseField>
+
+<ResponseField name="m" type="integer" required>
+  Zero-based index into `constants.users` identifying the moderator who created the note.
+</ResponseField>
+
+<ResponseField name="l" type="string" required>
+  Link associated with the note. Two formats are used:
+
+  - **Fullname shorthand:** `l,{fullname}` where `{fullname}` is a Reddit thing fullname (e.g. `l,1abc23` for a link/post, `l,abc23` for a comment). Expand to a full URL as `/r/{subreddit}/comments/{id}`.
+  - **Full URL:** A complete `https://` URL to the relevant Reddit page.
+</ResponseField>
+
+<ResponseField name="w" type="integer" required>
+  Zero-based index into `constants.warnings` identifying the note type for this note.
+</ResponseField>
+
+## Default note types
+
+Toolbox ships with the following default note type keys (defined in `tbcore.js`). Subreddits can customize these via the `usernoteColors` config field, but these keys are the defaults used in `constants.warnings` for new subreddits:
+
+| Index (default order) | Key | Default color | Display text |
+|---|---|---|---|
+| 0 | `none` | — | (no type) |
+| 1 | `spamwatch` | fuchsia | Spam Watch |
+| 2 | `spamwarn` | purple | Spam Warning |
+| 3 | `abusewarn` | orange | Abuse Warning |
+| 4 | `ban` | red | Ban |
+| 5 | `permban` | darkred | Permanent Ban |
+| 6 | `botban` | black | Bot Ban |
+| 7 | `gooduser` | green | Good Contributor |
+
+<Warning>
+  The actual indices in `constants.warnings` are determined by the array order stored in the wiki, not by a fixed global mapping. Always resolve indices against the `constants.warnings` array in the specific usernotes object you are reading — do not hardcode index values.
+</Warning>
+
+## Schema version history
+
+| Version | Status | Notes |
+|---|---|---|
+| 6 | Current | Active schema used by Toolbox |
+| 5 | Supported | Readable but not written by current Toolbox |
+| 4 | Deprecated | Toolbox can read v4 but warns moderators to upgrade |
+| 1–3 | Unsupported | Toolbox will not read these; contact r/toolbox for migration |

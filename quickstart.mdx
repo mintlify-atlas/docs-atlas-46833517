@@ -1,81 +1,134 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Quickstart: your first session with Moderator Toolbox"
+description: "A walkthrough of Toolbox's core features: the mod bar, User Notes, Removal Reasons, and Queue Tools, from first install to active use."
 ---
 
-## Get started in three steps
+After installing Toolbox, everything activates automatically the next time you visit Reddit as a moderator. There is no separate sign-in or onboarding wizard — Toolbox reads your moderator status from your Reddit session and begins enhancing the interface immediately. This guide walks you through the key features you will encounter in your first session.
 
-Get your documentation site running locally and make your first customization.
+<Info>
+  You must be a moderator of at least one subreddit for Toolbox's interface elements to appear. Toolbox does not display anything on subreddits you do not moderate.
+</Info>
 
-### Step 1: Set up your local environment
+## Step 1: Find the mod bar
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Navigate to any Reddit page">
+    Go to [reddit.com](https://www.reddit.com) and make sure you are logged in with a moderator account.
+  </Step>
+  <Step title="Locate the Toolbox mod bar">
+    A persistent bar appears at the bottom of every Reddit page. It shows the names of your moderated subreddits, each with an unmoderated item count in parentheses when items are pending review.
+  </Step>
+  <Step title="Open Toolbox settings">
+    Click the **Toolbox** link on the right side of the mod bar, or click the gear icon in the bar, to open the Toolbox settings panel. This is where you configure all modules.
+  </Step>
+</Steps>
 
-### Step 2: Deploy your changes
+<Tip>
+  The mod bar is always enabled and cannot be disabled — it is the entry point for all other Toolbox features. You can switch it to compact mode in the Modbar section of settings.
+</Tip>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Step 2: Set up User Notes for a subreddit
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+User Notes lets you and your co-moderators attach persistent, labeled notes to Reddit users. Notes are stored in your subreddit wiki and visible to all mods.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+<Steps>
+  <Step title="Navigate to a subreddit you moderate">
+    Go to the subreddit where you want to enable User Notes, for example `reddit.com/r/yoursubreddit`.
+  </Step>
+  <Step title="Open Toolbox settings and find User Notes">
+    Click the **Toolbox** link in the mod bar. In the settings panel, locate the **User Notes** section.
+  </Step>
+  <Step title="Initialize the usernotes wiki page">
+    If User Notes has never been configured for this subreddit, Toolbox prompts you to create the wiki page. Click **Create** to initialize `wiki/usernotes` in your subreddit. This requires wiki edit permissions.
+  </Step>
+  <Step title="Add your first note">
+    Go to any post or comment in your subreddit. Hover over a username — a small Toolbox note icon appears inline. Click it to open the note editor, choose a note type (such as **spam** or **abusive**), write your note text, and save.
+  </Step>
+</Steps>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  User Notes are visible only to moderators of the subreddit. They are stored in `wiki/usernotes` as compressed JSON. You must have wiki edit access to create or modify notes.
 </Note>
+
+## Step 3: Configure Removal Reasons
+
+Removal Reasons lets you define message templates that are sent to users when their content is removed. Toolbox presents your reason list whenever you remove a post or comment.
+
+<Steps>
+  <Step title="Open Toolbox settings on your subreddit">
+    Navigate to your subreddit and open the Toolbox settings panel from the mod bar.
+  </Step>
+  <Step title="Go to the Removal Reasons section">
+    In the settings panel, locate **Removal Reasons** and expand it. If no reasons exist yet, Toolbox shows an empty list with an **Add reason** button.
+  </Step>
+  <Step title="Add a removal reason">
+    Click **Add reason**. Fill in the reason title and the message body. You can use template placeholders in the body:
+
+    | Placeholder | Replaced with |
+    |---|---|
+    | `{author}` | The username of the removed content's author |
+    | `{subreddit}` | The subreddit name |
+    | `{kind}` | `post` or `comment` |
+    | `{title}` | The post title |
+    | `{url}` | A link to the removed content |
+  </Step>
+  <Step title="Choose how reasons are sent">
+    In the **Method** setting, select whether Toolbox posts the removal message as a comment reply, a private message, or both. You can also configure whether replies are sent as the subreddit's ModTeam account.
+  </Step>
+  <Step title="Save and test">
+    Save your settings. Go to a post in your subreddit and click **Remove** — Toolbox now intercepts the removal action and shows your reason list before completing it.
+  </Step>
+</Steps>
+
+## Step 4: Use Queue Tools in the mod queue
+
+Queue Tools enhances the mod queue with additional context and controls. It is enabled by default and requires no per-subreddit configuration to begin working.
+
+<Steps>
+  <Step title="Open your subreddit's mod queue">
+    Navigate to `reddit.com/r/yoursubreddit/about/modqueue` or click the queue link in the mod bar.
+  </Step>
+  <Step title="Review action history">
+    Each item in the queue shows a table of previously taken mod actions sourced from your subreddit's mod log (up to the last 500 entries). This tells you whether a piece of content has already been reviewed by another moderator.
+  </Step>
+  <Step title="Enable subreddit color coding (optional)">
+    In the Queue Tools section of Toolbox settings, enable **Subreddit color coding** to add a unique colored border to each item based on which subreddit it belongs to. This is especially useful when moderating a combined queue across multiple subreddits.
+  </Step>
+  <Step title="Enable report expansion (optional)">
+    Turn on **Automatically expand reports** to have all user reports expanded by default instead of collapsed under a count badge.
+  </Step>
+</Steps>
+
+## Tips for new moderators
+
+<CardGroup cols={2}>
+  <Card title="Per-subreddit settings" icon="sliders">
+    All Toolbox feature configurations are stored in the subreddit wiki, not your browser. Changes you make apply to all moderators of that subreddit.
+  </Card>
+  <Card title="Module toggles" icon="toggle-on">
+    Each Toolbox module can be enabled or disabled independently in the settings panel. Disable modules you don't use to keep the interface focused.
+  </Card>
+  <Card title="Co-mod visibility" icon="users">
+    User Notes and Removal Reason templates are immediately visible to all co-moderators once saved to the wiki — no need to share files or sync manually.
+  </Card>
+  <Card title="Wiki permissions required" icon="lock">
+    Configuring User Notes and Removal Reasons writes to your subreddit wiki. If you cannot save settings, check that your account has wiki edit permissions for that subreddit.
+  </Card>
+</CardGroup>
+
+## Explore features in depth
+
+<CardGroup cols={2}>
+  <Card title="User Notes" icon="note-sticky" href="/features/usernotes">
+    Note types, bulk management, and wiki schema details
+  </Card>
+  <Card title="Removal Reasons" icon="gavel" href="/features/removal-reasons">
+    Template syntax, delivery methods, and log subreddit setup
+  </Card>
+  <Card title="Queue Tools" icon="list-check" href="/features/queue-tools">
+    Action history, report expansion, and color coding options
+  </Card>
+  <Card title="Mod Bar" icon="bars" href="/features/mod-bar">
+    Shortcuts, compact mode, and unmoderated count configuration
+  </Card>
+</CardGroup>

@@ -1,0 +1,188 @@
+---
+title: "Toolbox module structure, Module class, and settings"
+description: "How Toolbox modules are structured, how to create a new module, and how the Module class and its settings system work in practice."
+---
+
+Every discrete feature in Moderator Toolbox is implemented as a self-contained module. Each module lives in `extension/data/modules/` as its own file, exports a `Module` instance as its default export, and declares its own settings. When Toolbox loads, `tbmodule.jsx` collects all registered modules, checks whether each one is enabled, and calls its initializer in parallel.
+
+## File layout
+
+```
+extension/data/
+├── tbmodule.jsx          # Module registry and loader
+├── tbapi.ts              # Reddit API helpers (TBApi)
+├── tbhelpers.js          # General utility functions (TBHelpers)
+├── tbui.js               # UI building utilities (TBui)
+├── tblistener.js         # DOM event system (TBListener)
+└── modules/
+    ├── modbar.js         # Mod bar feature module
+    ├── queuetools.js     # Queue tools feature module
+    ├── usernotes.js      # User notes feature module
+    └── ...               # One file per feature
+```
+
+<Note>
+  The repo structure is currently in flux due to an ongoing React UI rewrite. The conventions described here remain the authoritative pattern for new modules, but not every existing file follows them exactly.
+</Note>
+
+## Creating a module
+
+Import the `Module` class from `tbmodule.jsx`, construct an instance with your options and an initializer function, and export it as the default export.
+
+```js
+import {Module} from '../tbmodule.jsx';
+
+export default new Module(
+    {
+        name: 'My Feature',
+        id: 'MyFeature',
+        enabledByDefault: true,
+        settings: [
+            {
+                id: 'showBadge',
+                description: 'Show a badge on the mod bar',
+                type: 'boolean',
+                default: true,
+            },
+            {
+                id: 'badgeColor',
+                description: 'Badge color',
+                type: 'text',
+                default: '#ff4500',
+                advanced: true,
+            },
+        ],
+    },
+    async function init () {
+        const showBadge = await this.get('showBadge');
+        if (showBadge) {
+            // feature implementation
+        }
+    },
+);
+```
+
+## Module constructor options
+
+The first argument to `new Module()` is an options object:
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `name` | `string` | — | Human-readable name shown in the settings UI. |
+| `id` | `string` | `name` (whitespace stripped) | Identifier used as a prefix for storage keys. |
+| `enabledByDefault` | `boolean` | `false` | If `true`, the module is enabled on fresh installs. |
+| `alwaysEnabled` | `boolean` | `false` | If `true`, the module cannot be disabled by the user. |
+| `debug` | `boolean` | `false` | If `true`, the module only appears when Toolbox debug mode is on. |
+| `oldReddit` | `boolean` | `false` | Marks the module as Old Reddit-only in the settings interface. |
+| `settings` | `SettingDefinition[]` | `[]` | Array of setting definitions (see below). |
+
+The second argument is the **initializer function** — an `async` function that runs when Toolbox loads and the module is enabled. Inside the initializer, `this` refers to the `Module` instance, so you can call `this.get(id)` to read settings.
+
+## Real-world example: Modbar
+
+The following is taken directly from `extension/data/modules/modbar.js`:
+
+```js
+import {Module} from '../tbmodule.jsx';
+
+export default new Module({
+    name: 'Modbar',
+    id: 'Modbar',
+    alwaysEnabled: true,
+    settings: [
+        {
+            id: 'compactHide',
+            description: 'Use compact mode for modbar',
+            type: 'boolean',
+            default: false,
+            advanced: true,
+        },
+        {
+            id: 'unmoderatedOn',
+            description: 'Show icon for unmoderated',
+            type: 'boolean',
+            default: true,
+        },
+        {
+            id: 'enableModSubs',
+            description: 'Show Moderated Subreddits in the modbar',
+            type: 'boolean',
+            default: true,
+        },
+        {
+            id: 'enableOldNewToggle',
+            description: 'Include a button in the modbar to swap between old and new Reddit',
+            type: 'boolean',
+            default: true,
+        },
+        // ...
+    ],
+}, async function init () {
+    // module initialization code
+});
+```
+
+## Setting types
+
+Each object in the `settings` array is a `SettingDefinition`. The required fields are `id`, `type`, and `default`. Optional flags (`advanced`, `debug`, `hidden`) control visibility in the settings UI.
+
+<CardGroup cols={2}>
+  <Card title="boolean" icon="toggle-on">
+    A checkbox. `default` should be `true` or `false`.
+  </Card>
+  <Card title="number" icon="hashtag">
+    A numeric input. `default` should be a number.
+  </Card>
+  <Card title="text" icon="font">
+    A single-line text input.
+  </Card>
+  <Card title="textarea" icon="align-left">
+    A multi-line text area.
+  </Card>
+  <Card title="selector" icon="list">
+    A dropdown. Requires a `values` array of option strings.
+  </Card>
+  <Card title="array" icon="table-list">
+    An editable list of strings.
+  </Card>
+  <Card title="code" icon="code">
+    A CodeMirror-backed code editor, suitable for custom CSS or JS snippets.
+  </Card>
+</CardGroup>
+
+## How modules are loaded
+
+`tbmodule.jsx` exports a `TBModule` registry object. Each module file registers itself when imported. On page load, `TBModule.init()` iterates all registered modules, skips any that are disabled or filtered out (debug mode, Old Reddit check), and calls `module.init()` on the rest — all in parallel via `Promise.all`.
+
+```js
+// Simplified from tbmodule.jsx
+await Promise.all(TBModule.modules.map(async module => {
+    if (!await module.getEnabled()) return;
+    await module.init();
+}));
+
+TBListener.start(); // DOM event listener starts after all modules initialize
+```
+
+## Utility references
+
+Toolbox provides several shared utilities you can import from the core files:
+
+<CardGroup cols={2}>
+  <Card title="TBApi" icon="cloud" href="https://toolbox-team.github.io/source-docs/">
+    Reddit API helpers — reading and writing wiki pages, fetching mod lists, and more. Imported from `../tbapi.ts`.
+  </Card>
+  <Card title="TBHelpers" icon="wrench" href="https://toolbox-team.github.io/source-docs/">
+    General-purpose utility functions such as time formatting, string manipulation, and subreddit parsing. Imported from `../tbhelpers.js`.
+  </Card>
+  <Card title="TBui" icon="palette" href="https://toolbox-team.github.io/source-docs/">
+    UI building helpers for constructing Toolbox interface elements and dialogs. Imported from `../tbui.js`.
+  </Card>
+  <Card title="TBListener" icon="bell" href="https://toolbox-team.github.io/source-docs/">
+    DOM event system for reacting to Reddit page mutations without polling. Imported from `../tblistener.js`.
+  </Card>
+</CardGroup>
+
+<Tip>
+  Before implementing a new utility function, check the [JSDoc source documentation](https://toolbox-team.github.io/source-docs/) — there is a good chance what you need already exists in one of the core files.
+</Tip>

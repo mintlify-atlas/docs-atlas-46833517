@@ -1,0 +1,143 @@
+---
+title: "Notifications: Mod Queue and Message Alerts for Reddit"
+description: "Poll your modqueue, unmoderated queue, and inbox on a configurable interval. Delivers browser notifications and optional sound alerts when new items appear."
+---
+
+The Notifier module runs in the background and periodically checks your modqueue, unmoderated queue, unread messages, and new modmail. When new items are detected it updates the counters in the Mod Bar, fires browser notifications, and optionally plays a sound. It is enabled by default and works across all subreddits you moderate without requiring any per-subreddit setup.
+
+## How polling works
+
+On every poll cycle the Notifier fetches counts from the Reddit API for each queue you have configured. It compares the new counts against the values stored from the previous cycle and fires notifications only when a count has increased. Results are cached in extension storage so the Mod Bar counters survive page navigation without an additional network request.
+
+<Note>
+  The default poll interval is **1 minute**. Reducing it increases API request frequency. Reddit's rate limits apply — very short intervals may cause requests to fail silently.
+</Note>
+
+## Notification types
+
+<CardGroup cols={2}>
+  <Card title="Message notifications" icon="mail">
+    Fires a browser notification when your unread inbox count increases. By default the notification links directly to the message thread; enable **Link to unread** to send the click to `/message/unread/` instead.
+  </Card>
+  <Card title="Modqueue notifications" icon="triangle-alert">
+    Fires a browser notification when the modqueue count for your configured subreddit multireddit increases. Links to the modqueue feed.
+  </Card>
+  <Card title="Unmoderated notifications" icon="clock">
+    Fires a browser notification when the unmoderated queue count increases. Disabled by default. Enable with **Get unmoderated queue notifications**.
+  </Card>
+  <Card title="Sound alerts" icon="volume-2">
+    Plays an audio chime when a new message notification fires. Disabled by default. Use the **Sample sound** action in settings to preview the chime before enabling it.
+  </Card>
+</CardGroup>
+
+## Configuring subreddit feeds
+
+By default the Notifier monitors `r/mod`, which covers every subreddit you moderate. You can scope each counter to a different multireddit by entering its path in the corresponding setting.
+
+<Steps>
+  <Step title="Set the modqueue feed">
+    Enter the multireddit path (e.g. `mod` or `mymod+mysub2`) in **Multireddit for modqueue counter**. Enable **Use /f/mod/about/modqueue/** to use the newer feed-based URL instead.
+  </Step>
+  <Step title="Set the unmoderated feed">
+    Enter the multireddit path in **Multireddit for unmoderated counter**. Enable **Use /f/mod/about/unmoderated/** to use the feed-based URL.
+  </Step>
+  <Step title="Adjust the poll interval">
+    Change **Interval to check for new items** (in minutes) under advanced settings. The default is `1`. Lower values poll more frequently at the cost of increased API usage.
+  </Step>
+</Steps>
+
+## Consolidated vs. individual notifications
+
+When **Consolidate notifications** is enabled (the default), multiple new items trigger a single "X new messages" browser notification rather than one notification per item. This prevents notification spam during periods of high queue activity.
+
+<Tip>
+  If you want to be taken directly to your inbox rather than individual comment threads when clicking a notification, enable **When clicking a comment notification go to the inbox** in the advanced settings.
+</Tip>
+
+## Settings reference
+
+<AccordionGroup>
+  <Accordion title="modSubreddits — Multireddit for modqueue counter">
+    **Type:** text  
+    **Default:** `mod`
+
+    The multireddit path used to build the modqueue URL that the Notifier polls and that the Mod Bar counter links to. Use `mod` to cover all moderated subreddits, or enter a custom multireddit name.
+  </Accordion>
+
+  <Accordion title="modSubredditsFMod — Use /f/mod/about/modqueue/">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, the Notifier polls and links to the feed-based URL `/me/f/mod/about/modqueue/` instead of building a URL from the `modSubreddits` path.
+  </Accordion>
+
+  <Accordion title="unmoderatedSubreddits — Multireddit for unmoderated counter">
+    **Type:** text  
+    **Default:** `mod`
+
+    The multireddit path used to build the unmoderated queue URL. Follows the same format as `modSubreddits`.
+  </Accordion>
+
+  <Accordion title="unmoderatedSubredditsFMod — Use /f/mod/about/unmoderated/">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, uses `/me/f/mod/about/unmoderated/` as the unmoderated feed URL.
+  </Accordion>
+
+  <Accordion title="messageNotifications — Get notifications for new messages">
+    **Type:** boolean  
+    **Default:** `true`
+
+    When enabled, fires a browser notification whenever your unread inbox count increases since the last poll.
+  </Accordion>
+
+  <Accordion title="messageNotificationSound — Play sound on new message">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, plays an audio chime alongside the browser notification for new messages. Use the **Sample sound** action in settings to preview the audio before turning this on.
+  </Accordion>
+
+  <Accordion title="messageUnreadLink — Link to /message/unread/ when messages present">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, the inbox counter in the Mod Bar links to `/message/unread/` whenever the unread count is greater than zero, instead of the default `/message/inbox/`.
+  </Accordion>
+
+  <Accordion title="modNotifications — Get modqueue notifications">
+    **Type:** boolean  
+    **Default:** `true`
+
+    When enabled, fires a browser notification when the modqueue count increases.
+  </Accordion>
+
+  <Accordion title="unmoderatedNotifications — Get unmoderated queue notifications">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, fires a browser notification when the unmoderated queue count increases.
+  </Accordion>
+
+  <Accordion title="checkInterval — Poll interval in minutes (advanced)">
+    **Type:** number  
+    **Default:** `1`
+
+    How often (in minutes) the Notifier polls Reddit for new counts. Setting this too low may trigger Reddit rate limits.
+  </Accordion>
+
+  <Accordion title="straightToInbox — Go to inbox on comment notification click (advanced)">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, clicking a comment notification opens `/message/inbox/` rather than the individual comment permalink.
+  </Accordion>
+
+  <Accordion title="consolidatedMessages — Consolidate notifications (advanced)">
+    **Type:** boolean  
+    **Default:** `true`
+
+    When enabled, multiple new items produce a single "X new messages" notification rather than one notification per item.
+  </Accordion>
+</AccordionGroup>

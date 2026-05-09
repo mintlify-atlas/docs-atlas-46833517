@@ -1,0 +1,166 @@
+---
+title: "Removal Reasons: Templated Removal Messages for Reddit"
+description: "Send templated removal messages as comments, PMs, or modmail. Configure per-subreddit reasons with header and footer text, post flair, and a log subreddit."
+---
+
+Removal Reasons lets you define a library of templated messages for your subreddit and send them automatically when you remove a post or comment. When a moderator clicks **Remove**, Toolbox intercepts the action and shows a dialog where they can select one or more reasons, choose how to deliver the message, and send — all without leaving the page. Reason templates, delivery options, headers, and footers are stored in the subreddit's Toolbox configuration wiki page so every moderator on the team shares the same library.
+
+## How the removal dialog works
+
+<Steps>
+  <Step title="Click Remove on a post or comment">
+    Toolbox intercepts clicks on remove buttons across old Reddit, new Reddit, and Toolbox-generated elements. The removal dialog opens automatically if removal reasons are configured for the subreddit. Hold **Shift** while clicking Remove to skip the dialog and remove without sending a reason.
+  </Step>
+  <Step title="Select one or more reasons">
+    The dialog lists all configured removal reasons in a table. Each row shows the reason title, the formatted reason body (collapsed when a title exists), and optional flair text and CSS class columns. Click a row to select it. Multiple reasons can be selected; their text is concatenated in order.
+
+    You can reorder reasons within the dialog using the up/down sort arrows on each row, which rearranges them for the current removal only.
+  </Step>
+  <Step title="Choose a delivery method">
+    Select how to send the removal message using the radio buttons in the dialog:
+
+    - **Reply with a comment** — posts a distinguished reply to the removed item. Optional sub-options: sticky the comment, lock the comment, and send as `/u/SUBREDDIT-ModTeam`.
+    - **Send as PM** — sends a personal message to the author. Optional sub-options: send via modmail as `/r/SUBREDDIT` (which will appear in modmail), and auto-archive the sent modmail conversation.
+    - **Send as both PM and reply** — combines both delivery methods.
+    - **None** — logs the removal to a log subreddit without sending any message to the author (only available when a log subreddit is configured).
+
+    The delivery method defaults to the per-subreddit configuration. If the subreddit config sets `removalOption` to `force`, the delivery method is locked and the radio buttons are disabled.
+  </Step>
+  <Step title="Optionally include header and footer">
+    If the subreddit has a configured header or footer, each appears in the dialog with a checkbox. Both are included by default; uncheck either to exclude it from the sent message.
+  </Step>
+  <Step title="Click Send">
+    Toolbox removes the item (if not already removed), sends the message via all selected delivery channels, applies any flair if configured on the selected reason, and optionally posts a log entry to the configured log subreddit.
+
+    Click **No reason** to dismiss the dialog without sending anything. Click **Cancel and approve** to dismiss the dialog and approve the item.
+  </Step>
+</Steps>
+
+<Warning>
+  Direct PM delivery is currently broken. Reddit removed compatibility for first-party session-based `/message/compose` requests, and Toolbox does not have its own OAuth app to work around this. Selecting PM-only delivery will throw an error. Use the **Send via new modmail as /r/SUBREDDIT** option instead, which routes the message through Reddit's modmail system.
+</Warning>
+
+## Template placeholders
+
+Removal reason text, the PM subject line, the log post title, and the ban title all support placeholder tokens that Toolbox substitutes at send time using data from the removed item.
+
+| Placeholder | Replaced with |
+|---|---|
+| `{subreddit}` | The subreddit name |
+| `{author}` | The Reddit username of the content author |
+| `{kind}` | `submission` or `comment` depending on the item type |
+| `{title}` | The post title (submissions only) |
+| `{url}` | The permalink to the removed item |
+| `{link}` | The direct link to the post (for link submissions) |
+| `{domain}` | The domain of the linked URL |
+| `{mod}` | The moderator performing the removal |
+| `{body}` | The body text of the post or comment |
+| `{uri_body}` | URL-encoded version of `{body}` |
+| `{uri_title}` | URL-encoded version of `{title}` |
+| `{loglink}` | URL of the log post created in the log subreddit (if configured) |
+| `{reason}` | The log reason text entered in the **Log Reason** field |
+
+The default PM subject is `Your {kind} was removed from /r/{subreddit}`. The default log post title is `Removed: {kind} by /u/{author} to /r/{subreddit}`. The default ban title is `/u/{author} has been banned from /r/{subreddit} for {reason}`.
+
+<Tip>
+  Reason bodies support full Reddit markdown. You can also embed `<input>`, `<select>`, and `<textarea>` HTML elements directly in a reason template to create fill-in fields that appear in the removal dialog. Toolbox caches the last-used values for these inputs.
+</Tip>
+
+## Subreddit configuration
+
+Removal reasons are stored in the subreddit's Toolbox config wiki page under `removalReasons`. Each subreddit can define:
+
+<CardGroup cols={2}>
+  <Card title="Reason library" icon="list">
+    An ordered array of reason objects, each with `title`, `text` (markdown body), optional `flairText`, `flairCSS`, and `flairTemplateID`. Reasons can be scoped to posts only (`removePosts: true`) or comments only (`removeComments: true`).
+  </Card>
+  <Card title="Header and footer" icon="align-justify">
+    A global header and footer (markdown) that wrap every removal message. Both are optional and can be toggled per-removal in the dialog.
+  </Card>
+  <Card title="PM subject line" icon="envelope">
+    A custom subject line for PM and modmail deliveries. Supports placeholder tokens. Defaults to `Your {kind} was removed from /r/{subreddit}`.
+  </Card>
+  <Card title="Log subreddit" icon="book">
+    A subreddit where Toolbox posts a link to each removed item for logging purposes. The log post title is configurable and supports `{reason}` for a free-text log reason field in the dialog.
+  </Card>
+  <Card title="Delivery defaults" icon="gear">
+    Per-subreddit defaults for delivery type (`typeReply`), sticky (`typeStickied`), send as ModTeam (`typeCommentAsSubreddit`), lock comment (`typeLockComment`), send as subreddit (`typeAsSub`), auto-archive modmail (`autoArchive`), lock thread (`typeLockThread`), and removal enforcement (`removalOption: force`).
+  </Card>
+  <Card title="Get-from delegation" icon="arrow-right">
+    A `getfrom` field that causes Toolbox to load removal reasons from a different subreddit's config. Useful for mod teams managing multiple communities with a shared reason library.
+  </Card>
+</CardGroup>
+
+## Comment reasons for removed comments
+
+By default, the removal reasons dialog only appears when removing posts. Enable the `commentReasons` setting to also show the dialog when removing comments.
+
+When enabled, reasons with `removeComments` set to `true` appear for comment removals. Reasons with `removeComments` set to `undefined` (the default for older reason configs) appear for both posts and comments.
+
+## Settings reference
+
+<AccordionGroup>
+  <Accordion title="commentReasons — Enable removal reasons for comments">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, the removal reasons dialog also appears when you remove a comment. Reasons with `removeComments: true` or `removeComments: undefined` (legacy) are shown for comment removals.
+  </Accordion>
+
+  <Accordion title="alwaysShow — Show empty box for unconfigured subreddits">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, Toolbox displays the removal dialog even on subreddits that have no removal reasons configured, showing a blank custom text area. This lets you write a one-off free-text reason without a pre-configured library.
+  </Accordion>
+
+  <Accordion title="reasonType — Method of sending removal reasons">
+    **Type:** selector  
+    **Default:** `reply`  
+    **Options:** `Reply with a comment to the item that is removed`, `Send as PM (personal message)`, `Send as both PM and reply`, `None (This only works when a logsub has been set)`
+
+    Sets the default delivery method shown pre-selected in the removal dialog. If the subreddit configuration specifies a delivery method (`typeReply`), that value takes precedence over this setting for that subreddit.
+  </Accordion>
+
+  <Accordion title="reasonAsSub — Send removal reasons as a subreddit">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, PMs are sent via modmail on behalf of `/r/SUBREDDIT` rather than from your personal account. This will create entries in modmail that may clutter the modmail view.
+  </Accordion>
+
+  <Accordion title="reasonAutoArchive — Auto-archive sent modmail PM">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, Toolbox automatically archives the modmail conversation created by a PM delivery immediately after sending. Only works with new modmail.
+  </Accordion>
+
+  <Accordion title="reasonSticky — Leave removal reasons as a sticky comment">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, comment-type removal replies are stickied to the top of the post. Only applies to submission removals, not comment removals.
+  </Accordion>
+
+  <Accordion title="reasonCommentAsSubreddit — Post comments as /u/subreddit-ModTeam">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, removal reason comments are posted using the `/u/SUBREDDIT-ModTeam` shared account via Reddit's `removal_link_message` or `removal_comment_message` modaction endpoints.
+  </Accordion>
+
+  <Accordion title="actionLock — Lock threads after leaving a removal reason">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, Toolbox locks the removed submission after sending the removal reason. Only applies to submissions.
+  </Accordion>
+
+  <Accordion title="actionLockComment — Lock removal reason comments">
+    **Type:** boolean  
+    **Default:** `false`
+
+    When enabled, the removal reason comment posted as a reply is locked immediately after being distinguished.
+  </Accordion>
+</AccordionGroup>

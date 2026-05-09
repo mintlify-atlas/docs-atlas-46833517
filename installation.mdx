@@ -1,0 +1,138 @@
+---
+title: "Install Moderator Toolbox on Chrome, Firefox, or Edge"
+description: "Step-by-step instructions for installing Moderator Toolbox from the Chrome Web Store, Firefox Add-ons, or directly from source for development."
+---
+
+Moderator Toolbox installs like any other browser extension — no account creation, no separate app, no configuration required before use. Once installed, it activates automatically on any `reddit.com` page when you are logged in as a moderator. Choose your browser below to get started.
+
+## Install from an extension store
+
+<Tabs>
+  <Tab title="Chrome">
+    <Steps>
+      <Step title="Open the Chrome Web Store listing">
+        Go to the [Moderator Toolbox listing](https://chrome.google.com/webstore/detail/moderator-toolbox-for-red/jhjpjhhkcbkmgdkahnckfboefnkgghpo) on the Chrome Web Store.
+      </Step>
+      <Step title="Add to Chrome">
+        Click **Add to Chrome**, then click **Add extension** in the confirmation dialog.
+      </Step>
+      <Step title="Verify installation">
+        Navigate to any Reddit page. The Toolbox mod bar appears at the top of the page if you are a moderator of at least one subreddit.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Firefox">
+    <Steps>
+      <Step title="Open the Firefox Add-ons listing">
+        Go to the [Moderator Toolbox listing](https://addons.mozilla.org/en-US/firefox/addon/reddit-moderator-toolbox/) on Mozilla Add-ons.
+      </Step>
+      <Step title="Add to Firefox">
+        Click **Add to Firefox**, then click **Add** in the permissions dialog.
+      </Step>
+      <Step title="Verify installation">
+        Navigate to any Reddit page. The Toolbox mod bar appears at the top of the page if you are a moderator of at least one subreddit.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Edge">
+    <Steps>
+      <Step title="Open the Edge Add-ons listing">
+        Go to the [Moderator Toolbox listing](https://microsoftedge.microsoft.com/addons/detail/moderator-toolbox-for-red/nolhfmoadpbgfeonfnjlcfmhhkmdlfcl) on Microsoft Edge Add-ons.
+      </Step>
+      <Step title="Get the extension">
+        Click **Get**, then click **Add extension** in the confirmation dialog.
+      </Step>
+      <Step title="Verify installation">
+        Navigate to any Reddit page. The Toolbox mod bar appears at the top of the page if you are a moderator of at least one subreddit.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Install from source (developer mode)
+
+If you want to run a local build — for development, testing unreleased changes, or contributing to the project — you can load the extension as an unpacked directory directly from your browser.
+
+### Build the extension
+
+You need [Node.js](https://nodejs.org/) installed before running these commands.
+
+```bash
+git clone https://github.com/toolbox-team/reddit-moderator-toolbox.git
+cd reddit-moderator-toolbox
+npm install
+npm run build
+```
+
+Build output is written to `build/chrome` and `build/firefox`. To automatically rebuild whenever you change a source file, use:
+
+```bash
+npm run build:watch
+```
+
+### Load the unpacked extension
+
+<Tabs>
+  <Tab title="Chrome / Edge">
+    <Steps>
+      <Step title="Open the extensions page">
+        In Chrome, navigate to `chrome://extensions`. In Edge, navigate to `edge://extensions`.
+      </Step>
+      <Step title="Enable developer mode">
+        Toggle on **Developer mode** in the top-right corner of the page.
+      </Step>
+      <Step title="Load the build directory">
+        Click **Load unpacked**, then select the `build/chrome` directory from your local clone.
+      </Step>
+      <Step title="Confirm the extension loaded">
+        Moderator Toolbox appears in your extension list. Navigate to Reddit to verify.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Firefox">
+    <Steps>
+      <Step title="Open the debugging page">
+        Navigate to `about:debugging` in Firefox.
+      </Step>
+      <Step title="Select This Firefox">
+        Click **This Firefox** in the left sidebar.
+      </Step>
+      <Step title="Load the manifest file">
+        Click **Load Temporary Add-on**, then select `build/firefox/manifest.json` from your local clone.
+      </Step>
+      <Step title="Confirm the extension loaded">
+        Moderator Toolbox appears in the temporary extensions list. Navigate to Reddit to verify.
+      </Step>
+    </Steps>
+    <Warning>
+      Temporary add-ons in Firefox are removed when you close the browser. You must reload them each session, or use a Firefox developer profile to persist them.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Required permissions
+
+When you install Toolbox, your browser requests the following permissions:
+
+| Permission | Why Toolbox needs it |
+|---|---|
+| `cookies` | Reads Reddit session cookies to authenticate API requests |
+| `tabs` | Detects navigation between Reddit pages to re-inject UI |
+| `storage` | Persists your local Toolbox preferences |
+| `unlimitedStorage` | Caches mod log and usernote data locally for performance |
+| `notifications` | Shows browser notifications for new queue items and modmail |
+| `webNavigation` | Tracks page transitions on single-page Reddit to update the mod bar |
+| `alarms` | Schedules periodic checks for new queue items and modmail |
+
+Toolbox only activates on `reddit.com`, `old.reddit.com`, `oauth.reddit.com`, and `mod.reddit.com`. It does not run on any other site.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quick start guide" icon="rocket" href="/quickstart">
+    Set up your first subreddit and start using core features
+  </Card>
+  <Card title="User Notes" icon="note-sticky" href="/features/usernotes">
+    Learn how to configure and use User Notes for your subreddit
+  </Card>
+</CardGroup>

@@ -1,0 +1,85 @@
+---
+title: "Configuring Toolbox module settings and preferences"
+description: "How Toolbox stores settings in browser extension storage, per-module settings, and how to access the settings panel to customize each module's behavior."
+---
+
+Toolbox settings are stored in your browser's extension local storage under a single `tbsettings` object. Every setting belongs to a specific module and is keyed as `Toolbox.ModuleID.settingName`, so settings from different modules never collide. You can read and adjust all settings through the Toolbox settings panel without touching storage directly.
+
+## How settings are stored
+
+Each setting is saved as a flat key-value pair inside the `tbsettings` storage object. The key format is always:
+
+```
+Toolbox.<ModuleID>.<settingName>
+```
+
+For example, the toggle that enables the mod bar module is stored as `Toolbox.Modbar.enabled`, and the usernotes color scheme is stored as `Toolbox.Usernotes.noteTypeColors`.
+
+<Note>
+  Setting values of `null` are never written to storage. If a setting is absent from storage, Toolbox falls back to the default value defined in the module's registration code.
+</Note>
+
+## Accessing the settings panel
+
+<Steps>
+  <Step title="Open the Toolbox settings panel">
+    Click the **gear icon** in the mod bar at the top of any Reddit page, or use the **Toolbox settings** link that appears in the mod bar dropdown. The settings panel opens as an overlay on the current page.
+  </Step>
+  <Step title="Navigate to a module">
+    The left sidebar of the settings panel lists every Toolbox module. Click a module name to jump to its settings section on the right.
+  </Step>
+  <Step title="Adjust settings">
+    Change values using the provided controls — toggle switches, number inputs, text fields, dropdowns, or textareas depending on the setting type. Changes are saved immediately to browser extension storage.
+  </Step>
+  <Step title="Enable advanced settings (optional)">
+    Some settings are hidden by default. Enable **Show advanced settings** at the top of the panel to reveal them. Advanced settings cover lower-level behaviors intended for experienced moderators.
+  </Step>
+</Steps>
+
+## Setting types
+
+<CardGroup cols={2}>
+  <Card title="Boolean toggle" icon="toggle-on">
+    An on/off switch. Stored as `true` or `false`. Most module enable/disable flags are boolean toggles.
+  </Card>
+  <Card title="Number field" icon="hash">
+    A numeric input. Used for values like notification check intervals or queue size thresholds.
+  </Card>
+  <Card title="Text field" icon="text-cursor-input">
+    A single-line string input. Used for values like custom CSS class names or subreddit names.
+  </Card>
+  <Card title="Selector" icon="list">
+    A dropdown with a fixed set of named options. Used when a setting has a small number of valid choices, such as delivery methods or display modes.
+  </Card>
+  <Card title="Textarea" icon="align-left">
+    A multi-line text input. Used for free-form content like custom CSS or template text.
+  </Card>
+</CardGroup>
+
+## Settings key reference
+
+The table below shows the key structure for a few common settings to illustrate the naming convention.
+
+| Storage key | Module | Type | Description |
+|---|---|---|---|
+| `Toolbox.Modbar.enabled` | Modbar | boolean | Enable or disable the Toolbox mod bar |
+| `Toolbox.Modbar.customCSS` | Modbar | textarea | Custom CSS injected into Reddit pages |
+| `Toolbox.Notifier.lastChecked` | Notifier | number | Timestamp of the last notification check |
+| `Toolbox.QueueTools.enabled` | QueueTools | boolean | Enable queue management tools |
+| `Toolbox.Usernotes.enabled` | Usernotes | boolean | Enable the usernotes module |
+
+<Warning>
+  Several settings — including `Toolbox.Modbar.customCSS`, `Toolbox.ModMail.subredditColorSalt`, and all `Notifier` counters — are excluded from anonymized diagnostics exports because they may contain identifying information. Do not share raw `tbsettings` storage dumps publicly.
+</Warning>
+
+## Advanced settings
+
+Advanced settings are hidden by default to keep the panel uncluttered for most moderators. When you enable **Show advanced settings** in the panel header, additional controls appear within each module section. These typically cover:
+
+- Fine-grained timing controls (e.g., polling intervals)
+- Experimental or rarely-needed behaviors
+- Internal counters and caches you may want to reset manually
+
+<Tip>
+  If a setting change doesn't seem to take effect, try reloading the Reddit tab. Some settings are only applied on page load and won't affect an already-rendered page.
+</Tip>

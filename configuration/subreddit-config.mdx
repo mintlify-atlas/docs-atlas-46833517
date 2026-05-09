@@ -1,0 +1,82 @@
+---
+title: "Per-subreddit Toolbox configuration stored in wikis"
+description: "How Toolbox stores subreddit-specific configuration — removal reasons, usernote types, and more — in subreddit wiki pages shared across the mod team."
+---
+
+Toolbox stores subreddit-specific configuration in the `toolbox` wiki page of each subreddit. This wiki-based approach means every moderator on the team reads from the same source of truth — there is no per-user copy of subreddit config. Any moderator with wiki edit access can update the configuration, and the changes take effect for all team members immediately.
+
+## Where config is stored
+
+Toolbox reads and writes subreddit configuration to:
+
+```
+/r/<subreddit>/wiki/toolbox
+```
+
+The config is stored as a JSON object. Toolbox validates the schema version on every read. The current config schema version is `1`, defined in `tbcore.js` as `configSchema`. Toolbox will reject configs whose `ver` field falls outside the range `[configMinSchema, configMaxSchema]`, both of which are also `1`.
+
+<Info>
+  Toolbox does not create the wiki page automatically. The page is created the first time a moderator saves subreddit-specific config through the Toolbox settings panel.
+</Info>
+
+## Who can configure subreddit settings
+
+Only Reddit users who are moderators of a subreddit with wiki edit permissions can modify Toolbox subreddit config. Toolbox uses the standard Reddit wiki API to read and write the `toolbox` page, so all of Reddit's normal wiki access controls apply.
+
+<Note>
+  Moderators without wiki edit access can still read and use subreddit config (e.g., view and apply removal reasons), but they cannot save changes.
+</Note>
+
+## What subreddit config includes
+
+<CardGroup cols={2}>
+  <Card title="Removal reasons" icon="message-x">
+    An ordered list of templated removal messages. Each reason has a title, markdown body, optional flair text and CSS class, and flags for whether it applies to posts, comments, or both.
+  </Card>
+  <Card title="Usernote types" icon="tag">
+    Custom note categories with display labels and colors. Each type maps to a color key used to render note badges in the mod UI.
+  </Card>
+  <Card title="Domain taggers" icon="link">
+    Rules that highlight or tag links from specific domains in the post queue. Useful for flagging known spam or trusted news domains.
+  </Card>
+  <Card title="Mod bar config" icon="sliders">
+    Subreddit-level defaults for mod bar behavior, including custom queue links and visibility settings shared across the mod team.
+  </Card>
+  <Card title="Removal defaults" icon="gear">
+    Default delivery method, sticky behavior, lock-on-removal, log subreddit, PM subject line, and header/footer text used by the removal reasons dialog.
+  </Card>
+  <Card title="Get-from delegation" icon="arrow-right">
+    A `getfrom` field on removal reasons and other config blocks that tells Toolbox to load that section from a different subreddit's config. Used by mod teams managing multiple communities with a shared setup.
+  </Card>
+</CardGroup>
+
+## How to access and edit subreddit config
+
+<Steps>
+  <Step title="Open the Toolbox settings panel">
+    Click the **gear icon** in the Toolbox mod bar on any page in the subreddit you want to configure.
+  </Step>
+  <Step title="Navigate to a subreddit-specific module">
+    Select a module that has per-subreddit config, such as **Removal Reasons** or **Usernotes**. A subreddit selector will appear at the top of that section.
+  </Step>
+  <Step title="Choose the subreddit">
+    Pick the subreddit you want to configure from the dropdown. Toolbox loads the current config from that subreddit's `toolbox` wiki page.
+  </Step>
+  <Step title="Make your changes and save">
+    Edit the config fields and click **Save**. Toolbox writes the updated JSON back to the wiki page. All moderators on the subreddit will see the new config on their next page load.
+  </Step>
+</Steps>
+
+## Config schema versioning
+
+The `ver` field at the top level of the config JSON identifies the schema version. Toolbox uses this to ensure backward compatibility.
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `configSchema` | `1` | Current schema version written by Toolbox |
+| `configMinSchema` | `1` | Minimum schema version Toolbox will accept |
+| `configMaxSchema` | `1` | Maximum schema version Toolbox will accept |
+
+<Warning>
+  If you manually edit the `toolbox` wiki page and set `ver` to a value outside `[1, 1]`, Toolbox will refuse to load the config and log a version check failure. Always leave the `ver` field set to `1`.
+</Warning>

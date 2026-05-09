@@ -1,0 +1,98 @@
+{
+  "projectType": "frontend",
+  "projectName": "Moderator Toolbox for Reddit",
+  "projectDescription": "A browser extension for Chrome and Firefox that provides Reddit moderators with a comprehensive suite of tools to streamline moderation tasks.",
+  "theme": "almond",
+  "primaryColor": "#fa4607",
+  "lightColor": "#141b1d",
+  "darkColor": "#e3e6e8",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/usernotes",
+              "features/removal-reasons",
+              "features/queue-tools",
+              "features/mod-bar",
+              "features/notifications",
+              "features/mod-matrix"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings",
+              "configuration/subreddit-config",
+              "configuration/import-export"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/setup",
+              "contributing/module-structure",
+              "contributing/releasing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Third-party Integration",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "third-party/overview",
+              "third-party/wiki-storage"
+            ]
+          },
+          {
+            "group": "Data Schemas",
+            "pages": [
+              "third-party/usernotes-schema",
+              "third-party/config-schema",
+              "third-party/ban-notes-schema"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "User Notes — attach persistent per-user notes visible across subreddits",
+    "Removal Reasons — configurable templated removal messages sent as comment, PM, or modmail",
+    "Queue Tools — enhanced mod queue with action history, report expansion, and color coding",
+    "Mod Bar — persistent toolbar showing moderated subreddits, unmoderated count, and quick links",
+    "Mod Matrix — cross-subreddit moderator overview and management",
+    "Notifications — real-time alerts for modqueue activity, modmail, and more",
+    "Macros — reusable text snippets for common moderation responses",
+    "Syntax Highlighting — CodeMirror-powered editor for subreddit wiki pages",
+    "Chrome and Firefox support via WebExtension APIs"
+  ],
+  "publicApiSurface": [
+    "TBApi.sendRequest — generic Reddit API HTTP request helper",
+    "TBApi.readFromWiki — read subreddit wiki page data",
+    "TBApi.postToWiki — write data to subreddit wiki page",
+    "TBCore.toolboxVersion — current extension version string",
+    "TBCore.isConfigValidVersion — validate subreddit config schema version",
+    "TBHelpers.delay — promise-based delay utility",
+    "TBHelpers.debounce — debounce function wrapper",
+    "TBHelpers.createDeferredProcessQueue — batched async processing queue",
+    "Module class — base class for all toolbox modules with settings registration",
+    "TBListener — event listener system for Reddit page DOM events",
+    "Usernotes wiki schema (v4–v6) — JSON format for user notes stored in subreddit wikis",
+    "Config wiki schema (v1) — JSON format for subreddit toolbox configuration"
+  ]
+}

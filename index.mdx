@@ -1,133 +1,67 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Moderator Toolbox: browser extension for Reddit mods"
+description: "A powerful browser extension that gives Reddit moderators a comprehensive set of tools to manage communities more efficiently across Chrome and Firefox."
 ---
 
-## Setting up
+Moderator Toolbox is a browser extension for Chrome and Firefox that enhances Reddit's native moderation interface with dozens of productivity features. From tracking user behavior with persistent notes to automating removal messages and monitoring multiple queues at once, Toolbox gives subreddit moderators the capabilities they need to run communities effectively.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Install Toolbox" icon="download" href="/installation">
+    Get Toolbox from the Chrome Web Store or Firefox Add-ons in seconds
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start Guide" icon="rocket" href="/quickstart">
+    Learn the core features and get productive in your first session
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Feature Reference" icon="wrench" href="/features/usernotes">
+    Explore User Notes, Removal Reasons, Queue Tools, and more
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Third-party Integration" icon="plug" href="/third-party/overview">
+    Integrate Toolbox data schemas into your own mod tools
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What Toolbox does
 
-Everything you need to create world-class documentation.
+Toolbox adds a persistent moderation bar to every Reddit page, and injects context-aware controls throughout the site — in queues, on user profiles, in modmail, and more. Each feature is implemented as an independently toggleable module with its own per-subreddit configuration stored in subreddit wikis.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="User Notes" icon="note-sticky" href="/features/usernotes">
+    Attach persistent notes to any Reddit user, visible to all moderators across your subreddits
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Removal Reasons" icon="gavel" href="/features/removal-reasons">
+    Send templated removal messages as comments, PMs, or modmail with one click
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Queue Tools" icon="list-check" href="/features/queue-tools">
+    Enhance the mod queue with action history, report expansion, and subreddit color coding
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Mod Bar" icon="bars" href="/features/mod-bar">
+    Quick-access toolbar with unmoderated counts and links to all moderated subreddits
   </Card>
-</Columns>
+  <Card title="Notifications" icon="bell" href="/features/notifications">
+    Real-time alerts for new queue items, modmail, and mod log activity
+  </Card>
+  <Card title="Mod Matrix" icon="table" href="/features/mod-matrix">
+    Cross-subreddit moderator overview for managing mod teams
+  </Card>
+</CardGroup>
 
-## Make your content agent ready
+## Get started
 
-Make your docs work for humans and AI agents alike.
+<Steps>
+  <Step title="Install the extension">
+    Add Toolbox to [Chrome](https://chrome.google.com/webstore/detail/moderator-toolbox-for-red/jhjpjhhkcbkmgdkahnckfboefnkgghpo) or [Firefox](https://addons.mozilla.org/en-US/firefox/addon/reddit-moderator-toolbox/), then navigate to any Reddit page.
+  </Step>
+  <Step title="Open the Toolbox settings">
+    Click the Toolbox icon in your browser toolbar, or find the **Toolbox** link in the mod bar that appears at the top of Reddit pages.
+  </Step>
+  <Step title="Configure per-subreddit features">
+    Navigate to a subreddit you moderate and configure features like Removal Reasons and User Notes through the in-page settings panel. Settings are saved to the subreddit wiki so all moderators share the same configuration.
+  </Step>
+  <Step title="Start moderating">
+    Toolbox integrates directly into Reddit's interface — User Notes appear inline on comments and posts, Removal Reasons show up when you remove content, and Queue Tools enhance your mod queue automatically.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Toolbox settings are stored per-subreddit in subreddit wikis. You must have wiki access to configure Toolbox for a subreddit.
+</Note>

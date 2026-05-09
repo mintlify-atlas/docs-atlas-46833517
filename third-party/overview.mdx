@@ -1,0 +1,71 @@
+---
+title: "Integrating third-party tools with Moderator Toolbox"
+description: "How to read and write Toolbox usernotes, subreddit config, and ban macro data from external apps using Reddit's wiki API and OAuth authentication."
+---
+
+Moderator Toolbox stores all per-subreddit moderation data in subreddit wiki pages, which are accessible through the standard Reddit API. Third-party apps, bots, and scripts can read and write this data directly — no Toolbox-specific API required.
+
+## Data stores
+
+Toolbox uses two primary wiki-based data stores per subreddit:
+
+<CardGroup cols={2}>
+  <Card title="Usernotes" icon="user" href="/third-party/usernotes-schema">
+    Per-user moderation notes stored as compressed JSON in the `usernotes` wiki page. Supports schema versions 4 through 6 (v6 current).
+  </Card>
+  <Card title="Subreddit config" icon="gear" href="/third-party/config-schema">
+    Removal reasons, note type definitions, ban macros, and mod macros stored as plain JSON in the `toolbox` wiki page. Schema version 1.
+  </Card>
+</CardGroup>
+
+<CardGroup cols={2}>
+  <Card title="Ban notes" icon="ban" href="/third-party/ban-notes-schema">
+    Ban reason macros and templates stored in the `banmacros` wiki page, used during the Toolbox ban flow.
+  </Card>
+  <Card title="Wiki storage" icon="database" href="/third-party/wiki-storage">
+    Technical details on how Toolbox reads and writes wiki pages, including compression, versioning, and API endpoints.
+  </Card>
+</CardGroup>
+
+## Authentication
+
+All wiki access requires Reddit OAuth authentication. Your app must request the appropriate scopes before reading or writing Toolbox data.
+
+<Info>
+  Reading wiki pages requires the `wikiedit` or `wikiread` scope depending on the subreddit's wiki access settings. Writing requires `wikiedit`. Moderator-only wiki pages (which Toolbox enforces) additionally require the calling user to be a moderator of the target subreddit.
+</Info>
+
+## Reddit API endpoints
+
+Two Reddit API endpoints cover all Toolbox data access:
+
+| Operation | Method | Endpoint |
+|-----------|--------|----------|
+| Read a wiki page | `GET` | `/r/{subreddit}/wiki/{page}.json` |
+| Write a wiki page | `POST` | `/r/{subreddit}/api/wiki/edit` |
+
+The response from a `GET` request is a JSON envelope; the actual page content lives at `data.content_md`. For Toolbox data, that string is itself JSON (or compressed JSON for usernotes) and must be parsed separately.
+
+## Quick start
+
+<Steps>
+  <Step title="Authenticate with Reddit OAuth">
+    Obtain an OAuth access token with the `wikiedit` scope for the moderating user. All requests must include an `Authorization: bearer {token}` header when using `oauth.reddit.com`.
+  </Step>
+  <Step title="Read the wiki page">
+    Fetch `/r/{subreddit}/wiki/usernotes.json` (or `toolbox.json`) and extract `data.content_md` from the response body.
+  </Step>
+  <Step title="Parse the content">
+    For usernotes, decompress the `blob` field using zlib before parsing. For config, parse the string directly as JSON. See the individual schema pages for details.
+  </Step>
+  <Step title="Validate the schema version">
+    Check the `ver` field of the parsed object before processing. Reject data with versions outside the supported range to avoid corrupting writes.
+  </Step>
+  <Step title="Write back changes">
+    POST to `/r/{subreddit}/api/wiki/edit` with `page`, `content` (re-serialized JSON string), and `reason` parameters. For usernotes, re-compress the blob before serializing.
+  </Step>
+</Steps>
+
+<Warning>
+  Always read the current wiki page content and merge your changes before writing. Posting without reading first will overwrite any changes made by other moderators between your read and write.
+</Warning>
